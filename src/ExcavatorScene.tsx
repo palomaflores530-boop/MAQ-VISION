@@ -1,5 +1,5 @@
 import { Canvas } from '@react-three/fiber';
-import { ContactShadows, Environment, OrbitControls, RoundedBox } from '@react-three/drei';
+import { ContactShadows, Environment, Html, OrbitControls, RoundedBox } from '@react-three/drei';
 import { Suspense } from 'react';
 import { Quaternion, Vector3 } from 'three';
 
@@ -21,6 +21,7 @@ function Rod({ id, a, b, radius = .07, color = '#aebbc5', onSelect }: any) {
     <meshStandardMaterial color={color} metalness={.72} roughness={.28}/>
   </mesh>;
 }
+function Callout({position, children, color='#d8e8f2'}: any) { return <Html position={position} distanceFactor={8} style={{pointerEvents:'none'}}><div style={{background:'rgba(7,20,32,.92)',border:'1px solid #3b718d',borderLeft:'3px solid #42bde9',borderRadius:4,padding:'4px 7px',color,fontSize:10,fontWeight:700,letterSpacing:'.04em',whiteSpace:'nowrap',boxShadow:'0 3px 12px #0008'}}>{children}</div></Html>; }
 function Machine({ selected, onSelect, exploded }: Props) {
   return <group rotation={[0, .28, 0]} position={[-.35, 0, 0]}>
     {/* Tren de rodaje: dos cadenas con rodillos, ruedas guía y motrices */}
@@ -36,14 +37,22 @@ function Machine({ selected, onSelect, exploded }: Props) {
     <Block id="frame" position={[0,-.35,0]} scale={[2.8,.34,1.02]} color="#b98b1c" onSelect={onSelect}/>
     <Block id="swing" position={[-.05,-.05,0]} scale={[1.75,.22,1.08]} color="#596977" onSelect={onSelect}/>
     {/* Contrapeso y compartimiento posterior: asentados sobre la plataforma */}
-    <Block id="engine" position={[-1.03,.34,0]} scale={[1.05,.72,.92]} color="#dba51f" onSelect={onSelect}/>
+    {/* Cubierta posterior abierta: se expone el conjunto motriz en corte educativo */}
+    <Block id="engine" position={[-1.03,.34,-.16]} scale={[.76,.56,.48]} color="#596b78" onSelect={onSelect}/>
+    <Block id="engine" position={[-1.03,.34,.20]} scale={[.76,.56,.20]} color="#b77d19" onSelect={onSelect}/>
+    <mesh position={[-1.03,.38,.48]} rotation={[Math.PI/2,0,0]} onClick={e=>{e.stopPropagation();onSelect('engine')}}><cylinderGeometry args={[.19,.19,.14,24]}/><meshStandardMaterial color="#8797a2" metalness={.8}/></mesh>
+    <Block id="engine" position={[-1.03,.69,.18]} scale={[.68,.10,.52]} color="#273d4c" onSelect={onSelect}/>
     <Block id="frame" position={[-1.62,.25,0]} scale={[.42,.55,.94]} color="#b78318" onSelect={onSelect}/>
     <Block id="tank" position={[-.55,.77,.42]} scale={[.58,.46,.3]} color="#c18e1a" onSelect={onSelect}/>
     {/* Cabina con ventanas y techo, apoyada en la superestructura */}
-    <Block id="cab" position={[.05,.66,-.35]} scale={[.78,.88,.7]} color="#263b4b" onSelect={onSelect}/>
+    {/* Cabina con laterales parcialmente abiertos para mostrar interior */}
+    <Block id="cab" position={[.05,.66,-.69]} scale={[.78,.88,.035]} color="#263b4b" onSelect={onSelect}/>
+    <Block id="cab" position={[-.31,.66,-.36]} scale={[.045,.88,.62]} color="#263b4b" onSelect={onSelect}/>
+    <Block id="cab" position={[.39,.66,-.36]} scale={[.045,.88,.62]} color="#263b4b" onSelect={onSelect}/>
     <Block id="cab" position={[.05,1.12,-.35]} scale={[.84,.13,.76]} color="#e3ad25" onSelect={onSelect}/>
     <Block id="cab" position={[.05,.67,-.715]} scale={[.66,.65,.035]} color="#648397" onSelect={onSelect}/>
     <Block id="cab" position={[.05,.67,.015]} scale={[.66,.65,.035]} color="#648397" onSelect={onSelect}/>
+    <Block id="cab" position={[.12,.32,-.32]} scale={[.32,.10,.36]} color="#354e60" onSelect={onSelect}/>
     {/* Implemento frontal continuo: pivote, pluma, brazo y cucharón */}
     <mesh position={[.72,.78,0]} onClick={e=>{e.stopPropagation();onSelect('boom')}}><sphereGeometry args={[.19,20,20]}/><meshStandardMaterial color="#8c6b20" metalness={.55}/></mesh>
     <Block id="boom" position={[1.25,1.22,0]} scale={[1.38,.31,.36]} rotation={[0,0,.55]} color="#e8b42b" onSelect={onSelect}/>
@@ -61,11 +70,30 @@ function Machine({ selected, onSelect, exploded }: Props) {
     <Rod id="cylinders" a={[2.32,.99,.3]} b={[2.76,.57,.3]} radius={.06} color="#566b79" onSelect={onSelect}/>
     {/* Componentes hidráulicos y motor visibles en la vista normal; geometría conceptual simplificada */}
     <Block id="pump" position={[-.68,.88,.62]} scale={[.42,.32,.34]} color="#287fa8" onSelect={onSelect}/>
+    <mesh position={[-.68,.88,.82]} rotation={[Math.PI/2,0,0]} onClick={e=>{e.stopPropagation();onSelect('pump')}}><cylinderGeometry args={[.16,.16,.12,28]}/><meshStandardMaterial color="#c0cbd2" metalness={.82}/></mesh>
+    <mesh position={[-.68,.88,.90]} rotation={[Math.PI/2,0,0]} onClick={e=>{e.stopPropagation();onSelect('pump')}}><cylinderGeometry args={[.09,.09,.06,24]}/><meshStandardMaterial color="#455d6d" metalness={.8}/></mesh>
     <mesh position={[-.68,1.08,.62]} rotation={[0,0,Math.PI/2]} onClick={e=>{e.stopPropagation();onSelect('pump')}}><cylinderGeometry args={[.105,.105,.48,24]}/><meshStandardMaterial color="#aebbc5" metalness={.72}/></mesh>
     <Block id="valves" position={[-.02,.86,.63]} scale={[.55,.3,.34]} color="#3988bd" onSelect={onSelect}/>
+    {[-.18,-.02,.14].map((x,i)=><mesh key={i} position={[x,.86,.83]} rotation={[Math.PI/2,0,0]} onClick={e=>{e.stopPropagation();onSelect('valves')}}><cylinderGeometry args={[.055,.055,.10,18]}/><meshStandardMaterial color="#c6d1d8" metalness={.82}/></mesh>)}
     <Block id="engine" position={[-1.04,.37,.5]} scale={[.58,.42,.3]} color="#b77d19" onSelect={onSelect}/>
     <mesh position={[-1.12,.64,.45]} onClick={e=>{e.stopPropagation();onSelect('engine')}}><cylinderGeometry args={[.075,.075,.5,18]}/><meshStandardMaterial color="#596b78" metalness={.6}/></mesh>
+    {/* Mangueras de presión y retorno con recorridos visibles */}
     <Rod id="lines" a={[-.48,.94,.67]} b={[-.22,.94,.67]} radius={.035} color="#df6652" onSelect={onSelect}/>
+    <Rod id="lines" a={[-.48,.78,.72]} b={[-.20,.72,.72]} radius={.035} color="#2d9ed0" onSelect={onSelect}/>
+    <Rod id="lines" a={[.24,.98,.72]} b={[.65,1.18,.38]} radius={.026} color="#df6652" onSelect={onSelect}/>
+    <Rod id="lines" a={[.24,.75,.72]} b={[.72,1.05,.4]} radius={.026} color="#2d9ed0" onSelect={onSelect}/>
+    <Rod id="lines" a={[.72,1.18,.38]} b={[1.38,1.53,.26]} radius={.024} color="#df6652" onSelect={onSelect}/>
+    <Rod id="lines" a={[.72,1.05,.4]} b={[1.32,1.38,.27]} radius={.024} color="#2d9ed0" onSelect={onSelect}/>
+    {/* Enfriador hidráulico / radiador lateral */}
+    <Block id="tank" position={[-1.72,.42,.58]} scale={[.24,.58,.22]} color="#8397a3" onSelect={onSelect}/>
+    {Array.from({length:6},(_,i)=><Block key={i} id="tank" position={[-1.72,.18+i*.09,.71]} scale={[.20,.025,.035]} color="#354f60" onSelect={onSelect}/>)}
+    {/* Etiquetas técnicas del corte */}
+    <Callout position={[-1.05,1.12,.62]}>MOTOR</Callout>
+    <Callout position={[-.72,1.28,.82]}>BOMBA HIDRÁULICA</Callout>
+    <Callout position={[-.02,1.20,.82]}>VÁLVULAS</Callout>
+    <Callout position={[.95,1.76,.28]}>CILINDRO DE PLUMA</Callout>
+    <Callout position={[2.28,1.38,.34]}>CILINDRO DE BRAZO</Callout>
+    <Callout position={[-1.72,.84,.74]}>ENFRIADOR</Callout>
     <Rod id="lines" a={[.25,.96,.67]} b={[.78,1.12,.35]} radius={.03} color="#df6652" onSelect={onSelect}/>
     {exploded&&<group>
       <Rod id="lines" a={[-.48,1.04,.74]} b={[.55,1.04,.74]} radius={.035} color="#df6652" onSelect={onSelect}/>
