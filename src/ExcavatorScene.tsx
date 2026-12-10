@@ -1,5 +1,5 @@
 import { Canvas } from '@react-three/fiber';
-import { ContactShadows, Environment, OrbitControls } from '@react-three/drei';
+import { ContactShadows, Environment, OrbitControls, RoundedBox } from '@react-three/drei';
 import { Suspense } from 'react';
 import { Quaternion, Vector3 } from 'three';
 
@@ -8,7 +8,7 @@ type Props = { selected: string; onSelect: (id: string) => void; exploded: boole
 function Block({ id, position, scale, color, onSelect, rotation = [0, 0, 0], metalness = .28 }: any) {
   return <mesh position={position} scale={scale} rotation={rotation as any} castShadow receiveShadow
     onClick={e => { e.stopPropagation(); onSelect(id); }}>
-    <boxGeometry/><meshStandardMaterial color={color} roughness={.48} metalness={metalness}/>
+    <RoundedBox args={[1,1,1]} radius={.09} smoothness={4}><meshStandardMaterial color={color} roughness={.42} metalness={metalness}/></RoundedBox>
   </mesh>;
 }
 function Rod({ id, a, b, radius = .07, color = '#aebbc5', onSelect }: any) {
@@ -59,12 +59,17 @@ function Machine({ selected, onSelect, exploded }: Props) {
     <Rod id="cylinders" a={[1.45,1.28,.29]} b={[2.23,1.12,.29]} radius={.075} color="#566b79" onSelect={onSelect}/>
     <Rod id="cylinders" a={[2.23,1.12,.29]} b={[2.59,.77,.29]} radius={.04} color="#e0e6e9" onSelect={onSelect}/>
     <Rod id="cylinders" a={[2.32,.99,.3]} b={[2.76,.57,.3]} radius={.06} color="#566b79" onSelect={onSelect}/>
-    {/* Modo interno: resalta conjuntos hidráulicos próximos a su ubicación conceptual */}
+    {/* Componentes hidráulicos y motor visibles en la vista normal; geometría conceptual simplificada */}
+    <Block id="pump" position={[-.68,.88,.62]} scale={[.42,.32,.34]} color="#287fa8" onSelect={onSelect}/>
+    <mesh position={[-.68,1.08,.62]} rotation={[0,0,Math.PI/2]} onClick={e=>{e.stopPropagation();onSelect('pump')}}><cylinderGeometry args={[.105,.105,.48,24]}/><meshStandardMaterial color="#aebbc5" metalness={.72}/></mesh>
+    <Block id="valves" position={[-.02,.86,.63]} scale={[.55,.3,.34]} color="#3988bd" onSelect={onSelect}/>
+    <Block id="engine" position={[-1.04,.37,.5]} scale={[.58,.42,.3]} color="#b77d19" onSelect={onSelect}/>
+    <mesh position={[-1.12,.64,.45]} onClick={e=>{e.stopPropagation();onSelect('engine')}}><cylinderGeometry args={[.075,.075,.5,18]}/><meshStandardMaterial color="#596b78" metalness={.6}/></mesh>
+    <Rod id="lines" a={[-.48,.94,.67]} b={[-.22,.94,.67]} radius={.035} color="#df6652" onSelect={onSelect}/>
+    <Rod id="lines" a={[.25,.96,.67]} b={[.78,1.12,.35]} radius={.03} color="#df6652" onSelect={onSelect}/>
     {exploded&&<group>
-      <Block id="pump" position={[-.72,.82,.68]} scale={[.42,.32,.3]} color="#27a8d8" onSelect={onSelect}/>
-      <Block id="valves" position={[-.08,.82,.68]} scale={[.5,.28,.3]} color="#3988bd" onSelect={onSelect}/>
-      <Rod id="lines" a={[-.5,1.02,.72]} b={[.55,1.02,.72]} radius={.035} color="#df6652" onSelect={onSelect}/>
-      <Rod id="lines" a={[.55,1.02,.72]} b={[1.1,1.38,.55]} radius={.03} color="#df6652" onSelect={onSelect}/>
+      <Rod id="lines" a={[-.48,1.04,.74]} b={[.55,1.04,.74]} radius={.035} color="#df6652" onSelect={onSelect}/>
+      <Rod id="lines" a={[.55,1.04,.74]} b={[1.1,1.38,.55]} radius={.03} color="#df6652" onSelect={onSelect}/>
     </group>}
   </group>;
 }
