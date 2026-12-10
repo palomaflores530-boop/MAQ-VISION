@@ -1,0 +1,2 @@
+# Modelo 3D definitivo
+Coloca aquí el modelo GLB/GLTF autorizado de la excavadora. La escena actual es una representación geométrica didáctica provisional y no corresponde a un equipo ni fabricante específico. Al incorporar el modelo real, documenta su procedencia y licencia, optimiza texturas y polígonos y asocia nodos a identificadores del catálogo.
