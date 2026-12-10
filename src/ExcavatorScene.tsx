@@ -12,7 +12,7 @@ function Block({ id, position, scale, color, onSelect, rotation = [0, 0, 0], met
   </mesh>;
 }
 function Rod({ id, a, b, radius = .07, color = '#aebbc5', onSelect }: any) {
-  const start = new Vector3(...a), end = new Vector3(...b);
+  const start = new Vector3(a[0], a[1], a[2]), end = new Vector3(b[0], b[1], b[2]);
   const direction = end.clone().sub(start);
   const midpoint = start.clone().add(end).multiplyScalar(.5);
   return <mesh position={midpoint} quaternion={new Quaternion().setFromUnitVectors(new Vector3(0,1,0), direction.clone().normalize())}
